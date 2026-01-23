@@ -2,9 +2,26 @@ import os
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, declarative_base
 
+
+def get_database_url() -> str:
+    """
+    Get database URL with proper dialect for psycopg3.
+
+    Converts legacy postgresql:// URLs to postgresql+psycopg://
+    to ensure compatibility with psycopg3 driver.
+    """
+    url = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/template_db")
+    # Convert postgres:// or postgresql:// to postgresql+psycopg:// for psycopg3
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql+psycopg://", 1)
+    elif url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+    return url
+
+
 # Database connection URL - customize this in your .env file
-# Format: postgresql://username:password@host:port/database_name
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/template_db")
+# Format: postgresql+psycopg://username:password@host:port/database_name
+DATABASE_URL = get_database_url()
 
 # SQLAlchemy engine - add pool_size, max_overflow, etc. for production tuning
 engine = create_engine(DATABASE_URL)

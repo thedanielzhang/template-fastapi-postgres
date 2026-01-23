@@ -23,6 +23,12 @@ app.add_middleware(
 def startup():
     init_db()
 
+@app.get("/health")
+def health_check():
+    """Health check endpoint for Railway/container orchestration."""
+    return {"ok": True}
+
+
 @app.get("/")
 def read_root(db: Session = Depends(get_db)):
     result = db.execute(text("SELECT content FROM sample_messages LIMIT 1"))
